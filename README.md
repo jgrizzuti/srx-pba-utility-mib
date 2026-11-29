@@ -18,13 +18,22 @@ jnxUtilCounter64Value."pba_blocks_used_perc" = 0
 jnxUtilCounter64Value."pba_blocks_used_perc_node" = 0
 ```
 
+Flow sessions per IP protocol (set **SESSION_COUNT_PROTOCOLS**, or make it an empty list to skip):
+```
+jnxUtilCounter64Value."session_count_esp" = 7
+jnxUtilCounter64Value."session_count_gre" = 33
+jnxUtilCounter64Value."session_count_icmp" = 1884
+jnxUtilCounter64Value."session_count_tcp" = 536961
+jnxUtilCounter64Value."session_count_udp" = 136829
+```
+
 
 For initial manual execution copy pba-umib.py to:
 
 `/var/db/scripts/op/`
 
 
-And adjust **PBA_NAT_POOLS** list and **CHASSIS_CLUSTER** variables.
+And adjust **PBA_NAT_POOLS** list, **CHASSIS_CLUSTER** and **SESSION_COUNT_PROTOCOLS** variables.
 
 
 Junos settings for manual execution (preferably in a Junos group):
