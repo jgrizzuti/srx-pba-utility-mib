@@ -1,5 +1,9 @@
 PBA_NAT_POOLS = ["pool-1", "pool-2"]
 CHASSIS_CLUSTER = False
+# session_count_<proto> counters, as in the SRX4600 CGN TechPost
+SESSION_COUNT_PROTOCOLS = ["tcp", "udp", "icmp", "gre", "esp"]
+
+import re
 
 from jnpr.junos import Device
 from math import ceil
@@ -20,6 +24,18 @@ def set_mib(instance, object_value):
     dev.rpc.request_snmp_utility_mib_set(
         object_type="counter64", instance=instance, object_value=str(object_value)
     )
+
+
+def session_count(dev, protocol):
+    """Total flow sessions for one IP protocol, summed over all SPUs.
+
+    Multi-SPU platforms print one "Total sessions" line per FPC/PIC, so the
+    lines are added up rather than taking the first one.
+    """
+    output = dev.cli(
+        "show security flow session protocol " + protocol + " summary", warning=False
+    )
+    return sum(int(n) for n in re.findall(r"Total sessions:\s*(\d+)", output))
 
 
 with Device() as dev:
@@ -86,3 +102,7 @@ with Device() as dev:
             int(pba_blocks_used) / (int(pba_blocks_total) // 2)
         ) * 100
         set_mib("pba_blocks_used_perc_node", ceil(pba_blocks_used_perc))
+
+    for protocol in SESSION_COUNT_PROTOCOLS:
+        # jnxUtilCounter64Value."session_count_tcp" = 536961
+        set_mib("session_count_" + protocol, session_count(dev, protocol))
